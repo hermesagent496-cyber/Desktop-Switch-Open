@@ -1,0 +1,36 @@
+Third-party licenses — Desktop Switch
+=====================================
+
+Desktop Switch itself is licensed under the GNU General Public License
+version 3 (GPLv3). See the LICENSE file in this repository for the full text.
+
+This program bundles or uses the following third-party components:
+
+1. Python 3.11
+   Copyright (c) Python Software Foundation and contributors.
+   Licensed under the PSF License Agreement (Python Software Foundation
+   License, version 2). See https://docs.python.org/3/license.html
+
+2. PyQt6 (including the bundled Qt 6 libraries)
+   Copyright (c) Riverbank Computing Limited (PyQt6) and The Qt Company
+   (Qt 6). PyQt6 is available under the GPLv3 (and under a separate
+   commercial license from Riverbank). Desktop Switch uses PyQt6 under
+   the GPLv3 terms. The Qt 6 libraries shipped with the PyQt6 binary
+   wheels are used under the LGPLv3 terms accompanying those wheels;
+   see the license files shipped with PyQt6/PyQt6-Qt6 in the Python
+   environment (site-packages).
+   https://riverbankcomputing.com/software/pyqt/intro
+   https://www.qt.io/licensing/
+
+3. Pillow (PIL)
+   Copyright (c) Pillow contributors / Jeffrey A. Clark.
+   Licensed under the MIT License.
+   https://pillow.readthedocs.io/en/stable/about.html
+
+4. winsdk 1.0.0b10 (used only in packaged/MSIX builds for the Windows
+   startup-task API)
+   Copyright (c) the winsdk contributors.
+   Licensed under the MIT License (as recorded in the package metadata).
+
+The Windows 10/11 SDK tools (makeappx.exe, signtool.exe) are build-time
+tools only and are not redistributed with this program.

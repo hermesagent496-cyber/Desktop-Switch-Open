@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Build output
+dist/
+build/
+
+# User data
+config*.json
+state.json
+/Desktop Switch settings.json
+profiles/
+groups/
+session.pid
+clean_exit.flag
+crash_recovered.flag
+backups/
+dead_shortcuts/
+crash_dumps/
+icon_cache/
+
+# Old versions
+/_old/
+
+# Logs
+*.log
+*.log.*
+
+# Temporary files
+*.tmp
+*.bak
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Secrets
+.env
+.env.*
