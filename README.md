@@ -2,7 +2,7 @@
 
 # Desktop Switch
 
-**Your desktop, the way it should have been** — different icons, boxes and wallpaper on **every** Windows virtual desktop.
+**Every desktop. Its own icons. Its own boxes. Its own wallpaper.** Different icons, boxes and wallpaper on **every** Windows virtual desktop — in one tool.
 
 Windows gives you multiple virtual desktops, but the same pile of icons follows you everywhere. Desktop Switch fixes that:
 
@@ -12,6 +12,20 @@ Windows gives you multiple virtual desktops, but the same pile of icons follows 
 - **Wallpaper per desktop and per monitor.**
 - **Safety first:** your icons are never deleted. If the app crashes, a watchdog restores everything automatically, and settings are backed up automatically.
 - **English and Greek** interface, **fully local** — no internet, no accounts, no ads.
+
+![Desktop Switch compared with other tools](assets/compare.png)
+
+## How we compare
+
+| | Box tools (Fences-style) | Desktop switchers | Desktop Switch |
+| --- | --- | --- | --- |
+| Different real icons on each Windows desktop | No | Yes | **Yes** |
+| Fences-style boxes on each desktop | Yes | No | **Yes** |
+| Wallpaper per desktop and per monitor | No | Partial | **Yes** |
+| Icons restored if the app crashes | No | No | **Yes** |
+| Greek interface, fully offline | No | No | **Yes** |
+
+*Based on public product pages, December 2026. "Box tools" means Fences-style organisers; "desktop switchers" means tools that show or hide icons per virtual desktop. Some products offer part of this separately.*
 
 ![Without and with Desktop Switch](assets/before-after.png)
 
