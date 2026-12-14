@@ -1,57 +1,58 @@
-# Desktop Switch
-
 ![Desktop Switch](assets/banner.png)
 
-**Η επιφάνεια εργασίας σου, όπως θα έπρεπε να είναι** — διαφορετικά εικονίδια, κουτιά και ταπετσαρία σε **κάθε** εικονική επιφάνεια των Windows.
+# Desktop Switch
 
-Τα Windows σου δίνουν πολλαπλές εικονικές επιφάνειες — αλλά η ίδια ακαταστασία εικονιδίων σε ακολουθεί παντού. Το Desktop Switch το λύνει:
+**Your desktop, the way it should have been** — different icons, boxes and wallpaper on **every** Windows virtual desktop.
 
-- **Διαφορετικά εικονίδια ανά επιφάνεια** — δουλειά εδώ, προσωπικά εκεί, παιχνίδια παραπέρα. Άλλαξες επιφάνεια (Ctrl+Win+βέλος); άλλαξαν και τα εικονίδια.
-- **Κοινόχρηστα εικονίδια** παντού, για ό,τι θέλεις να βλέπεις πάντα.
-- **Κουτιά τύπου Fences** — δικά τους σε κάθε επιφάνεια. Ρίξε αρχεία μέσα τραβώντας τα από την Εξερεύνηση.
-- **Ταπετσαρία ανά επιφάνεια και ανά οθόνη.**
-- **Ασφάλεια πρώτα:** τα εικονίδια δεν διαγράφονται ποτέ· αν η εφαρμογή κλείσει απότομα, ένας watchdog τα επαναφέρει όλα αυτόματα. Γίνονται αυτόματα αντίγραφα ασφαλείας των ρυθμίσεων.
-- Ελληνικά (και English), **όλα τοπικά** — χωρίς internet, χωρίς λογαριασμούς, χωρίς διαφημίσεις.
+Windows gives you multiple virtual desktops, but the same pile of icons follows you everywhere. Desktop Switch fixes that:
 
-![Χωρίς και με το Desktop Switch](assets/before-after.png)
+- **Different icons on every desktop** — work here, personal there, gaming on the third. Switch desktop (Ctrl+Win+arrow) and the icons switch with it.
+- **Shared icons** everywhere, for whatever you want to see on all desktops.
+- **Fences-style boxes** — their own on each desktop. Drag files in straight from Explorer.
+- **Wallpaper per desktop and per monitor.**
+- **Safety first:** your icons are never deleted. If the app crashes, a watchdog restores everything automatically, and settings are backed up automatically.
+- **English and Greek** interface, **fully local** — no internet, no accounts, no ads.
 
-## Κάθε επιφάνεια, τα δικά της
+![Without and with Desktop Switch](assets/before-after.png)
 
-![Τρεις επιφάνειες με διαφορετικά εικονίδια](assets/three-desktops.png)
+## Every desktop, its own setup
 
-Οι εικόνες είναι σχηματικές απεικονίσεις, όχι πραγματικά screenshots.
+![Three desktops with different icons](assets/three-desktops.png)
 
-## Άδεια & εκδόσεις
+*The images above are illustrative mockups, not real screenshots.*
 
-Ο κώδικας είναι **ανοιχτός με άδεια GPLv3** (βλ. `LICENSE`). Μπορείς να τον κατεβάσεις, να τον τρέξεις και να τον πειράξεις ελεύθερα.
+## License and editions
 
-Η έτοιμη, συσκευασμένη έκδοση στο Microsoft Store είναι η **ίδια ακριβώς εφαρμογή** — πληρώνεις μόνο για την ευκολία: έτοιμη εγκατάσταση, αυτόματα updates από το Store και 14 ημέρες δωρεάν δοκιμής με όλα μέσα πριν την εφάπαξ αγορά. (Η δημοσίευση στο Store ετοιμάζεται.)
+This source code is **open source under GPLv3** (see `LICENSE`). You can download it, run it and modify it freely.
 
-## Εκτέλεση από τον πηγαίο κώδικα
+The ready-to-use packaged edition in the Microsoft Store is **exactly the same application** — you pay only for convenience: one-click installation, automatic updates from the Store, and a 14-day free trial with everything included before the one-time purchase. (The Store release is in preparation.)
 
-Απαιτήσεις: Windows 10 (19041+) / Windows 11, Python 3.11+.
+## Run from source
+
+Requirements: Windows 10 (19041+) / Windows 11, Python 3.11+.
 
 ```powershell
 pip install PyQt6 Pillow winsdk
 pythonw desktopswitch.pyw
 ```
 
-Το `winsdk` χρειάζεται μόνο στη συσκευασμένη (MSIX) έκδοση για την αυτόματη εκκίνηση· ο πηγαίος κώδικας δουλεύει και χωρίς αυτό.
+`winsdk` is only needed by the packaged (MSIX) build for the startup task; running from source works without it.
 
-## Χτίσιμο του πακέτου Store (MSIX)
+## Building the Store package (MSIX)
 
-Με Windows SDK και PyInstaller:
+With the Windows SDK and PyInstaller installed:
 
 ```powershell
 .\scripts\build-store-package.ps1
 ```
 
-Το σενάριο φτιάχνει τα εικονίδια (`scripts\make_assets.py`), τα exe (κύρια εφαρμογή + watchdog), συναρμολογεί το πακέτο από το `packaging\AppxManifest.xml` και το συσκευάζει με `makeappx`. Η ταυτότητα στο manifest είναι δοκιμαστική — η τελική δίνεται από το Partner Center κατά τη δημοσίευση.
+The script generates the icon assets (`scripts\make_assets.py`), builds both executables (main app + watchdog), assembles the package from `packaging\AppxManifest.xml` and packs it with `makeappx`. The identity in the manifest is a placeholder — the final one is issued by Partner Center at publishing time.
 
-## Επικοινωνία
+## Contact
 
-Μέσα από την εφαρμογή: καρτέλα **Info → Γράψε στον δημιουργό** (φόρμα με κατηγορίες: Πρόβλημα/σφάλμα, Πρόταση, Ερώτηση, Άλλο).
-Ή στο email: gia2efarmoges@gmail.com
+From inside the app: **Info → Write to the developer** (form with categories: Problem / bug, Suggestion, Question, Other).
+Or by email: gia2efarmoges@gmail.com
 
 ---
-*Desktop Switch © Theodor Nikoles. Διανέμεται με άδεια GPLv3 — βλ. `LICENSE` και `THIRD-PARTY-LICENSES.txt`.*
+
+*Desktop Switch © Theodor Nikoles. Distributed under GPLv3 — see `LICENSE` and `THIRD-PARTY-LICENSES.txt`.*
