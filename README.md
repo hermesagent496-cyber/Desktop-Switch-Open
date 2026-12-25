@@ -1,71 +1,102 @@
+![Desktop Switch](assets/banner.png)
+
+<p align="center">
+  <img src="icons/Desktop_Switch_512.png" width="140" alt="Desktop Switch logo">
+</p>
+
 # Desktop Switch
 
-**Κάθε επιφάνεια εργασίας. Τα δικά της εικονίδια. Τα δικά της κουτιά. Τη δική της ταπετσαρία.**
+**Every desktop. Its own icons. Its own boxes. Its own wallpaper.** Different icons, boxes and wallpaper on **every** Windows virtual desktop — in one tool.
 
-Τα Windows σου δίνουν πολλαπλές εικονικές επιφάνειες εργασίας — αλλά η ίδια ακαταστασία εικονιδίων σε ακολουθεί παντού. Το Desktop Switch το αλλάζει αυτό: κάθε επιφάνεια γίνεται ο δικός σου χώρος.
+Windows gives you multiple virtual desktops, but the same pile of icons follows you everywhere. Desktop Switch fixes that:
 
-![Desktop Switch](assets/screenshot-main.png)
+- **Different icons on every desktop** — work here, personal there, gaming on the third. Switch desktop (Ctrl+Win+arrow) and the icons switch with it.
+- **Shared icons** everywhere, for whatever you want to see on all desktops.
+- **Fences-style boxes** — their own on each desktop. Drag files in straight from Explorer.
+- **Wallpaper per desktop and per monitor.**
+- **Ready-made presets** — Work, Personal and Gaming, with a one-click setup for each desktop.
+- **Safety first:** your icons are never deleted. If the app crashes, a watchdog restores everything automatically, and settings are backed up automatically.
+- **English and Greek** interface, **fully local** — no internet, no accounts, no ads.
 
-## Τι κάνει
+![Desktop Switch — real screenshot](assets/screenshot-main.png)
 
-- **Διαφορετικά εικονίδια σε κάθε επιφάνεια** — δουλειά εδώ, προσωπικά εκεί, παιχνίδια στην τρίτη. Αλλάζεις επιφάνεια (`Ctrl+Win+βέλος`) και αλλάζουν μαζί και τα εικονίδια.
-- **Κοινόχρηστα εικονίδια** — ό,τι βάλεις στα «Κοινόχρηστα» εμφανίζεται σε όλες τις επιφάνειες.
-- **Κουτιά στυλ Fences** — δικά τους σε κάθε επιφάνεια, με δικό σου χρώμα και μέγεθος. Σύρε αρχεία μέσα τους απευθείας από τον Explorer.
-- **Ταπετσαρία ανά επιφάνεια και ανά οθόνη.**
-- **Ασφάλεια πρώτα** — τα εικονίδια δεν διαγράφονται ποτέ. Αν η εφαρμογή κλείσει απότομα, ένας watchdog τα επαναφέρει όλα αυτόματα και οι ρυθμίσεις κρατούν αυτόματα αντίγραφα ασφαλείας.
-- **Έτοιμα ξεκινήματα** — Εργασία / Προσωπικά / Gaming: γεμίζουν μόνο επιφάνειες που είναι ακόμα άδειες, χωρίς να πειράζουν ό,τι έχεις στήσει.
-- **Αγγλικά και Ελληνικά**, **πλήρως τοπικά** — χωρίς internet, χωρίς λογαριασμούς, χωρίς διαφημίσεις.
+*Real screenshot from a clean Windows Sandbox with demo shortcuts (the header shows “Unavailable” because Windows Sandbox does not provide the Windows 11 virtual-desktop API).*
 
-## Λήψη
+## What makes it different?
 
-Κατέβασε το τελευταίο έτοιμο πακέτο για Windows από εδώ:
+Most tools solve only one part of the problem: Fences-style apps organise icons into boxes but do not give each virtual desktop its own real icons, and desktop switchers show or hide icons per desktop but have no boxes or per-desktop wallpaper. Desktop Switch does all of it together:
 
-**[⬇ Λήψη Desktop Switch (δωρεάν) — GitHub Releases](https://github.com/hermesagent496-cyber/Desktop-Switch-Open/releases/latest)**
+- **Real icons per desktop**, not just hidden or filtered icons.
+- **Boxes per desktop**, with files dragged in from Explorer.
+- **Wallpaper per desktop and per monitor.**
+- **Crash recovery and automatic settings backup** — your icons are never deleted.
+- **Fully offline, no account, no telemetry**, with English and Greek interfaces.
+- **Free edition that never expires**, with every feature included. Open source under GPLv3.
 
-Το πακέτο είναι ένα ZIP με το `Desktop Switch.exe`, τον φάκελο `icons`, την άδεια χρήσης και ένα σύντομο ελληνικό README. Δεν χρειάζεται εγκατάσταση: κάνε αποσυμπίεση και τρέξε το `Desktop Switch.exe`.
+## How we compare
 
-> Το πρόγραμμα δεν έχει ψηφιακή υπογραφή. Την πρώτη φορά τα Windows μπορεί να δείξουν προειδοποίηση SmartScreen: πάτα **Περισσότερες πληροφορίες → Εκτέλεση ούτως ή άλλως**.
+| | Box tools (Fences-style) | Desktop switchers | Desktop Switch |
+| --- | --- | --- | --- |
+| Different real icons on each Windows desktop | No | Yes | **Yes** |
+| Fences-style boxes on each desktop | Yes | No | **Yes** |
+| Wallpaper per desktop and per monitor | No | Partial | **Yes** |
+| Icons restored if the app crashes | No | No | **Yes** |
+| Greek interface, fully offline | No | No | **Yes** |
 
-Απαιτήσεις: Windows 10 (έκδοση 19041 ή νεότερη, 64-bit) ή Windows 11.
+*Based on public product pages, December 2026. “Box tools” means Fences-style organisers; “desktop switchers” means tools that show or hide icons per virtual desktop. Some products offer part of this separately.*
 
-## Δωρεάν έκδοση — χωρίς δοκιμή και χωρίς λήξη
+## Download
 
-Η έκδοση αυτή είναι **δωρεάν και δεν λήγει ποτέ**. Δεν υπάρχει δοκιμαστική περίοδος, δεν υπάρχει αγορά ή συνδρομή και δεν υπάρχει κανένα κρυφό όριο λειτουργιών. Όλα λειτουργούν τοπικά στον υπολογιστή σου.
+Download the ready-to-use portable build from the latest GitHub release:
 
-## Γλώσσα
+**[Download Desktop Switch (free) — GitHub Releases](https://github.com/hermesagent496-cyber/Desktop-Switch-Open/releases/latest)**
 
-Η εφαρμογή περιλαμβάνει **αγγλικά και ελληνικά**. Μια νέα εγκατάσταση ξεκινά στα **αγγλικά**· αλλάζεις γλώσσα οποιαδήποτε στιγμή από **Settings → Language** (ή **Ρυθμίσεις → Γλώσσα**).
+The ZIP contains `Desktop Switch.exe`, the `icons` folder, the license files and the README. No installation is required: extract the ZIP to any folder you like and run `Desktop Switch.exe` from there.
 
-## Εκτέλεση από τον κώδικα
+Requirements: Windows 10 (build 19041 or newer, 64-bit) or Windows 11.
 
-Αν θέλεις να τρέξεις ή να αλλάξεις τον κώδικα μόνος σου, χρειάζεσαι Windows και Python 3.11 ή νεότερη:
+> The executable is not code-signed, so Windows may show a SmartScreen warning. Click **More info → Run anyway** to start it. The download is served from the official GitHub release page.
+
+## Language
+
+The fresh-install default interface is **English**. Greek is included: switch it from **Settings → Language** (or **Ρυθμίσεις → Γλώσσα** once Greek is active).
+
+## A free edition that stays free
+
+This edition is **free and never expires**. Every feature is included at no cost. The application is open source under GPLv3, so you can download, run, study and modify it freely.
+
+## Run from source
+
+Requirements: Windows 10 (19041+) / Windows 11, Python 3.11+.
 
 ```powershell
 pip install PyQt6 Pillow
 pythonw desktopswitch.pyw
 ```
 
-Για να φτιάξεις ένα δικό σου εκτελέσιμο αρχείο:
+`winsdk` is optional and only needed for the Windows startup-task integration; running from source works without it.
+
+To build your own portable executable:
 
 ```powershell
 pip install pyinstaller
 pyinstaller --noconfirm --clean --onefile --windowed --name "Desktop Switch" --collect-submodules PIL desktopswitch.pyw
 ```
 
-Το πρόγραμμα θα βγει στον φάκελο `dist\Desktop Switch.exe` (κράτα δίπλα του τον φάκελο `icons`).
+The result is in `dist\Desktop Switch.exe` (keep it next to the `icons` folder).
 
-## Άδεια χρήσης
+## License
 
-Ο κώδικας είναι **ελεύθερο λογισμικό με άδεια GPLv3** (δείτε το `LICENSE`). Μπορείς να τον κατεβάσεις, να τον τρέξεις και να τον αλλάξεις ελεύθερα, με τους όρους της άδειας.
+This source code is **open source under GPLv3** (see `LICENSE`). You can download it, run it and modify it freely.
 
-Οι βιβλιοθήκες τρίτων αναφέρονται στο `THIRD-PARTY-LICENSES.txt`.
+The third-party components and their licenses are listed in `THIRD-PARTY-LICENSES.txt`.
 
-## Επικοινωνία
+## Contact
 
-Από μέσα στην εφαρμογή: **Info → Write to the developer** (για πρόβλημα, πρόταση, ερώτηση ή κάτι άλλο).
+From inside the app: **Info → Write to the developer** (categories: Problem / bug, Suggestion, Question, Other).
 
-Ή με email: **gia2efarmoges@gmail.com**
+Or by email: **gia2efarmoges@gmail.com**
 
 ---
 
-*Desktop Switch © Theodor Nikoles. Διανέμεται με άδεια GPLv3 — δείτε τα `LICENSE` και `THIRD-PARTY-LICENSES.txt`.*
+*Desktop Switch © Theodor Nikoles. Distributed under GPLv3 — see `LICENSE` and `THIRD-PARTY-LICENSES.txt`.*
