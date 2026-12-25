@@ -9,7 +9,7 @@ widget tree can be rebuilt instantly when the user changes language.
 from __future__ import annotations
 
 LANGUAGES = ("el", "en")
-DEFAULT_LANGUAGE = "el"
+DEFAULT_LANGUAGE = "en"
 
 STRINGS = {
     "Όλα τα εικονίδια": "All icons",
@@ -285,6 +285,29 @@ STRINGS = {
     ("Το νέο εικονίδιο «{name}» βρίσκεται κάτω από ένα κουτί "
      "και δεν υπάρχει ελεύθερη θέση."):
         ("The new icon “{name}” is under a box and there is no free spot."),
+    "Εργασία": "Work",
+    "Προσωπικά": "Personal",
+    "Gaming": "Gaming",
+    "Έτοιμο ξεκίνημα σε 10 δευτερόλεπτα": "Ready to go in 10 seconds",
+    ("Πάτα ένα κουμπί για να γεμίσει η αντίστοιχη επιφάνεια με έτοιμο σενάριο. "
+     "Οι επιφάνειες που έχεις ήδη ρυθμίσει δεν αλλάζουν."):
+        ("Press a button to fill that desktop with a ready-made scenario. "
+         "Desktops you have already set up are left untouched."),
+    "Δεν βρέθηκε άλλη επιφάνεια για αυτό το σενάριο.":
+        "There is no other desktop for this scenario.",
+    "Αυτή η επιφάνεια έχει ήδη ρυθμίσεις. Δεν άλλαξα τίποτα.":
+        "This desktop already has settings. Nothing was changed.",
+    "Δεν βρέθηκαν έτοιμα εικονίδια για αυτό το σενάριο. ":
+        "No matching icons were found for this scenario. ",
+    "Να δημιουργηθεί άδειο κουτί;": "Create an empty box anyway?",
+    "Θα δημιουργηθεί ένα κουτί": "A box will be created",
+    "με": "with",
+    "εικονίδια στην επιφάνεια": "icons on desktop",
+    "Δεν θα αλλάξουμε όσα έχεις ήδη φτιάξει. Συνέχεια;":
+        "Everything you have already built stays as it is. Continue?",
+    "Έγινε! ": "Done! ",
+    "εικονίδια μπήκαν στο κουτί": "icons were added to the box",
+    "Δεν μπόρεσαν να μπουν:": "Could not be added:",
 }
 
 _language = DEFAULT_LANGUAGE

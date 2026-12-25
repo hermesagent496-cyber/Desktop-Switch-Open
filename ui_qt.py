@@ -1493,7 +1493,7 @@ class App:
     }
     def __init__(self, start_minimised=False):
         self.config = load_config()
-        self.language = set_language(self.config.get("language", "el"))
+        self.language = set_language(self.config.get("language", "en"))
         if adopt_unplaced(self.config):
             self.save()
         if configure_new_desktops(self.config):
@@ -1892,6 +1892,24 @@ class App:
     def build_desktops_page(self, page):
         self._page_heading(page, tr("Κουτιά"),
                            tr("Δημιούργησε κουτιά, γέμισέ τα με εικονίδια και μεταφέρε τα ανάμεσα στις επιφάνειες"))
+        preset_panel = self._panel()
+        preset_panel.layout().addWidget(
+            QLabel(tr("Έτοιμο ξεκίνημα σε 10 δευτερόλεπτα")))
+        hint = QLabel(tr(
+            "Πάτα ένα κουμπί για να γεμίσει η αντίστοιχη επιφάνεια με έτοιμο σενάριο. "
+            "Οι επιφάνειες που έχεις ήδη ρυθμίσει δεν αλλάζουν."))
+        hint.setWordWrap(True)
+        hint.setObjectName("dimText")
+        preset_panel.layout().addWidget(hint)
+        preset_row = QHBoxLayout()
+        for index, kind in enumerate(core.PRESET_KINDS):
+            button = QPushButton(tr(core.PRESET_LABELS[kind]))
+            button.clicked.connect(
+                lambda checked=False, i=index: self.apply_preset(i))
+            preset_row.addWidget(button)
+        preset_row.addStretch(1)
+        preset_panel.layout().addLayout(preset_row)
+        page.layout().addWidget(preset_panel)
         self.desktop_cards = QWidget()
         self.desktop_cards.setLayout(QVBoxLayout())
         self.desktop_cards.layout().setContentsMargins(0, 0, 0, 0)
@@ -2070,7 +2088,7 @@ class App:
         self.language_combo = QComboBox()
         for key, label in (("el", tr("Ελληνικά")), ("en", "English")):
             self.language_combo.addItem(label, key)
-        index = self.language_combo.findData(getattr(self, "language", "el"))
+        index = self.language_combo.findData(getattr(self, "language", "en"))
         if index >= 0:
             self.language_combo.setCurrentIndex(index)
         self.language_combo.setObjectName("languageCombo")
@@ -4842,6 +4860,103 @@ class App:
         self.debug_apply()
         self.rebuild_tabs(keep_selection=True)
 
+    def _start_menu_shortcuts(self):
+        """Shortcut names (and their full paths) from the Windows Start Menu."""
+        roots = []
+        for base in (os.environ.get("APPDATA"), os.environ.get("ProgramData")):
+            if base:
+                roots.append(Path(base) / "Microsoft/Windows/Start Menu/Programs")
+        found = {}
+        for root in roots:
+            if not root.is_dir():
+                continue
+            try:
+                paths = sorted(root.rglob("*.lnk")) + sorted(root.rglob("*.url"))
+            except OSError:
+                continue
+            for path in paths:
+                found.setdefault(path.name.lower(), path)
+        return {path.name: path for path in found.values()}
+
+    def apply_preset(self, index):
+        """Fill ONE empty desktop with a ready-made scenario.
+
+        Desktops that already have icons or boxes are left completely alone -
+        the user's own setup is never overwritten.
+        """
+        if index >= len(self.guids):
+            showinfo(APP_NAME, tr("Δεν βρέθηκε άλλη επιφάνεια για αυτό το σενάριο."),
+                     self.window)
+            return
+        kind = core.PRESET_KINDS[index]
+        label = tr(core.PRESET_LABELS[kind])
+        desktop_id = self.guids[index]
+        if ((self.config.get("profiles") or {}).get(desktop_id)
+                or (self.config.get("groups") or {}).get(desktop_id)):
+            showinfo(APP_NAME,
+                     tr("Αυτή η επιφάνεια έχει ήδη ρυθμίσεις. Δεν άλλαξα τίποτα."),
+                     self.window)
+            return
+        sources = self._start_menu_shortcuts()
+        picked = [name for name in sources if core.preset_for_name(name) == kind]
+        if not picked:
+            if not askyesno(
+                    APP_NAME,
+                    tr("Δεν βρέθηκαν έτοιμα εικονίδια για αυτό το σενάριο. ")
+                    + tr("Να δημιουργηθεί άδειο κουτί;"), self.window):
+                return
+        question = (tr("Θα δημιουργηθεί ένα κουτί") + " «" + label + "» "
+                    + tr("με") + " " + str(len(picked)) + " "
+                    + tr("εικονίδια στην επιφάνεια") + " " + str(index + 1)
+                    + ". " + tr("Δεν θα αλλάξουμε όσα έχεις ήδη φτιάξει. Συνέχεια;"))
+        if not askyesno(APP_NAME, question, self.window):
+            return
+        group_id = uuid.uuid4().hex[:10]
+        folder = APP_DIR / "groups" / group_id
+        folder.mkdir(parents=True, exist_ok=True)
+        items, failed = [], []
+        for name in picked:
+            try:
+                destination = _unique(folder / sources[name].name)
+                shutil.copy2(sources[name], destination)
+                items.append(destination.name)
+            except OSError as exc:
+                failed.append(name + ": " + str(exc))
+        groups = self.config.setdefault("groups", {})
+        current = groups.get(desktop_id, [])
+        spot = (desktop_groups.find_free_spot(
+            current, {"columns": 4, "size": 40, "items": items})
+            if desktop_groups else (90, 90))
+        current.append({
+            "id": group_id,
+            "name": label,
+            "items": items,
+            "x": spot[0],
+            "y": spot[1],
+            "columns": 4,
+            "color": (desktop_groups.DEFAULT_COLOR if desktop_groups else "#C86421"),
+        })
+        groups[desktop_id] = current
+        self.config.setdefault("exclusive", {})[desktop_id] = True
+        self.config["groups_on"] = True
+        variable = self.exclusive_vars.setdefault(desktop_id, _BoolVar(True))
+        variable.set(True)
+        if hasattr(self, "groups_on"):
+            self.groups_on.blockSignals(True)
+            self.groups_on.set(True)
+            self.groups_on.blockSignals(False)
+        self.save()
+        self.on_groups_changed()
+        self.debug_apply()
+        self.rebuild_tabs(keep_selection=True)
+        message = (tr("Έγινε! ") + str(len(items)) + " "
+                   + tr("εικονίδια μπήκαν στο κουτί") + " «" + label + "».")
+        if failed:
+            message += chr(10) + tr("Δεν μπόρεσαν να μπουν:") + " " + ", ".join(failed)
+        showinfo(APP_NAME, message, self.window)
+        log("applied preset " + kind + " to desktop " + desktop_id
+            + " (" + str(len(items)) + " icons)")
+
     def capture_all(self, desktop_id):
         desktop = desktop_dir()
         try:
@@ -4993,7 +5108,7 @@ class App:
             log("could not keep a copy before loading: " + repr(exc))
         self.config = incoming
         try:
-            self.apply_language(self.config.get("language", "el"), save=False)
+            self.apply_language(self.config.get("language", "en"), save=False)
         except Exception as exc:
             log("language after load failed: " + repr(exc))
         # Old variables belong to the old config: rebuild them before the

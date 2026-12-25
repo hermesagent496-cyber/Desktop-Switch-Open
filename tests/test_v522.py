@@ -16,6 +16,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import i18n
 import ui_qt
 import wallpaper
 
@@ -259,6 +260,12 @@ class CardDisplayTests(unittest.TestCase):
 
 
 class OffscreenApplyTests(unittest.TestCase):
+    def setUp(self):
+        i18n.set_language("el")
+
+    def tearDown(self):
+        i18n.set_language(i18n.DEFAULT_LANGUAGE)
+
     def test_apply_skips_com_for_a_pinned_other_desktop(self):
         app = make_app(GUID_B, per_desktop=True)
         with mock.patch.object(wallpaper, "apply",

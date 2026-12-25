@@ -12,6 +12,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import core
+import i18n
 import ui_qt
 import wallpaper
 
@@ -89,6 +90,12 @@ class TargetSchemaTests(unittest.TestCase):
 
 
 class TargetSelectionTests(unittest.TestCase):
+    def setUp(self):
+        i18n.set_language("el")
+
+    def tearDown(self):
+        i18n.set_language(i18n.DEFAULT_LANGUAGE)
+
     def test_set_key_uses_the_chosen_desktop(self):
         app = make_app(GUID_B, per_desktop=True)
         self.assertEqual(app._wallpaper_set_key(), GUID_B)

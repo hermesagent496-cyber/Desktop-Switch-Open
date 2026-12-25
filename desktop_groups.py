@@ -839,6 +839,10 @@ class _Cell(QFrame):
         super().__init__(box.body)
         self.box = box
         self.name = name
+        # Forward plain hover moves to the box so it can restore the arrow
+        # cursor after a resize.  Without tracking Qt sends no move events
+        # while no button is held.
+        self.setMouseTracking(True)
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.RightButton:
@@ -876,6 +880,7 @@ class GroupBox(QWidget):
         self._drop_guard_until = 0.0  # ignore the tail of an Explorer drop
         self._resize_edge = None
         self._resize_start = None
+        self._mouse_grabbed = False
         self._grid_rows = 0
         self._pending_timers = []
         self._rolled = bool(group.get("rolled", False))
@@ -901,6 +906,10 @@ class GroupBox(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setWindowOpacity(BOX_ALPHA)
         self.setAcceptDrops(True)
+        # Hover feedback is handled in mouseMoveEvent.  Qt does not deliver
+        # move events without a pressed button unless tracking is on, which is
+        # why a resize cursor used to stay stuck on the box afterwards.
+        self.setMouseTracking(True)
 
         x, y = visible_position(group)
         self.move(x, y)
@@ -961,6 +970,7 @@ class GroupBox(QWidget):
 
         # Body
         self.body = QFrame(self)
+        self.body.setMouseTracking(True)
         self.body.setStyleSheet(f"""
             QFrame {{
                 background-color: {rgba(self.color, 150)};
@@ -1767,6 +1777,7 @@ class GroupBox(QWidget):
 
     def close(self):
         self._alive = False
+        self._end_mouse_grab()
         if self._ghost:
             self._ghost.close()
             self._ghost = None
@@ -1824,6 +1835,52 @@ class GroupBox(QWidget):
             return None
         return edge
 
+    def _update_cursor(self, pos, edge=None):
+        """Show the right cursor for the pointer, with an optional known grip.
+
+        Keeping this in one place means hover and the end of a resize always
+        agree: the plain body of a box must end up with the normal arrow.
+        """
+        if edge is None:
+            if not QRect(0, 0, self.width(), self.height()).contains(pos):
+                self.unsetCursor()
+                return
+            if (self.roll.geometry().contains(pos)
+                    or self.gear.geometry().contains(pos)):
+                self.setCursor(Qt.CursorShape.PointingHandCursor)
+                return
+            edge = self._edge_at(pos)
+        if edge in ("r", "l"):
+            self.setCursor(Qt.CursorShape.SizeHorCursor)
+        elif edge in ("t", "b"):
+            self.setCursor(Qt.CursorShape.SizeVerCursor)
+        elif edge in ("tr", "bl"):
+            self.setCursor(Qt.CursorShape.SizeBDiagCursor)
+        elif edge in ("br", "tl"):
+            self.setCursor(Qt.CursorShape.SizeFDiagCursor)
+        elif pos.y() < TITLE_H:
+            self.setCursor(Qt.CursorShape.SizeAllCursor)
+        else:
+            self.unsetCursor()
+
+    def _grab_mouse(self):
+        """Route every move/release to this box until a drag finishes."""
+        if self._mouse_grabbed:
+            return
+        try:
+            self.grabMouse()
+            self._mouse_grabbed = True
+        except Exception:
+            pass
+
+    def _end_mouse_grab(self):
+        if self._mouse_grabbed:
+            self._mouse_grabbed = False
+            try:
+                self.releaseMouse()
+            except Exception:
+                pass
+
     # Mouse events for dragging and resizing the window
     def mousePressEvent(self, event):
         pos = event.position().toPoint()
@@ -1842,6 +1899,7 @@ class GroupBox(QWidget):
                     event.globalPosition().toPoint(),
                     self.width(), self.height(), self.x(), self.y())
                 self._drag_pos = None
+                self._grab_mouse()
                 return
             if self.gear.geometry().contains(pos):
                 self.manager.gear(self)
@@ -1863,6 +1921,7 @@ class GroupBox(QWidget):
                 self._title_press_time = now
                 self._title_press_pos = (global_pos.x(), global_pos.y())
                 self._drag_pos = global_pos - self.pos()
+                self._grab_mouse()
 
     def contextMenuEvent(self, event):
         if event.pos().y() < TITLE_H:
@@ -1896,6 +1955,7 @@ class GroupBox(QWidget):
                 anchor = QPoint(start_x + start_w // 2, start_y + start_h // 2)
                 x, y = clamp_box_position(x, y, w, h, anchor)
                 self.setGeometry(x, y, w, h)
+                self._update_cursor(pos, edge)
                 return
             if self._drag_pos:
                 global_pos = event.globalPosition().toPoint()
@@ -1906,23 +1966,7 @@ class GroupBox(QWidget):
                 self.move(x, y)
                 return
         # Hover feedback for the title-bar buttons and the resize grips.
-        if (self.roll.geometry().contains(pos)
-                or self.gear.geometry().contains(pos)):
-            self.setCursor(Qt.CursorShape.PointingHandCursor)
-            return
-        edge = self._edge_at(pos)
-        if edge in ("r", "l"):
-            self.setCursor(Qt.CursorShape.SizeHorCursor)
-        elif edge in ("t", "b"):
-            self.setCursor(Qt.CursorShape.SizeVerCursor)
-        elif edge in ("tr", "bl"):
-            self.setCursor(Qt.CursorShape.SizeBDiagCursor)
-        elif edge in ("br", "tl"):
-            self.setCursor(Qt.CursorShape.SizeFDiagCursor)
-        elif pos.y() < TITLE_H:
-            self.setCursor(Qt.CursorShape.SizeAllCursor)
-        else:
-            self.unsetCursor()
+        self._update_cursor(pos)
 
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
@@ -1941,7 +1985,8 @@ class GroupBox(QWidget):
                     self.move(x, y)
                     self.group["x"], self.group["y"] = x, y
                     self._base_x, self._base_y = x, y
-                    self.unsetCursor()
+                    self._end_mouse_grab()
+                    self._update_cursor(self.mapFromGlobal(QCursor.pos()))
                     self.manager.settings_changed()
                     return
                 # Snap to whole columns/rows so the box never keeps a useless
@@ -1958,7 +2003,8 @@ class GroupBox(QWidget):
                 self.move(x, y)
                 self.group["x"], self.group["y"] = x, y
                 self._base_x, self._base_y = x, y
-                self.unsetCursor()
+                self._end_mouse_grab()
+                self._update_cursor(self.mapFromGlobal(QCursor.pos()))
                 self.manager.settings_changed()
                 return
             if self._drag_pos:
@@ -1970,6 +2016,8 @@ class GroupBox(QWidget):
                 self._base_x, self._base_y = x, y
                 self.manager.settings_changed()
             self._drag_pos = None
+        self._end_mouse_grab()
+        self._update_cursor(self.mapFromGlobal(QCursor.pos()))
 
     def mouseDoubleClickEvent(self, event):
         pos = event.position().toPoint()

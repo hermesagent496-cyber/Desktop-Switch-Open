@@ -63,9 +63,18 @@ class InfoTextContentTests(unittest.TestCase):
         self.assertFalse(hasattr(core, "DEFAULT_MAIL_TEXT"))
 
 
+class FreshInstallLanguageTests(unittest.TestCase):
+    def test_default_language_is_english(self):
+        self.assertEqual(i18n.DEFAULT_LANGUAGE, "en")
+        self.assertEqual(core._clean_config({}).get("language"), "en")
+
+    def test_existing_greek_setting_is_preserved(self):
+        self.assertEqual(core._clean_config({"language": "el"}).get("language"), "el")
+
+
 class InfoTextRenderingTests(unittest.TestCase):
     def setUp(self):
-        i18n.set_language(i18n.DEFAULT_LANGUAGE)
+        i18n.set_language("el")
 
     def tearDown(self):
         i18n.set_language(i18n.DEFAULT_LANGUAGE)
@@ -164,6 +173,49 @@ class TrialTests(unittest.TestCase):
         self.assertIn("ensure_trial_started", src)
         self.assertIn("trial_expired", src)
         self.assertIn("Microsoft Store", src)
+
+
+class PresetTests(unittest.TestCase):
+    """One-click starters fill only empty desktops; existing setups survive."""
+
+    def test_shortcut_classification(self):
+        self.assertEqual(core.preset_for_name("Microsoft Word.lnk"), "work")
+        self.assertEqual(core.preset_for_name("Spotify.lnk"), "personal")
+        self.assertEqual(core.preset_for_name("Steam.lnk"), "gaming")
+        self.assertIsNone(core.preset_for_name("Desktop.ini"))
+
+    def test_plan_marks_desktops_that_already_have_settings(self):
+        config = {"profiles": {"d2": ["old.lnk"]}, "groups": {}}
+        guids = ["d1", "d2", "d3"]
+        names = ["Word.lnk", "Spotify.lnk", "Steam.lnk"]
+        plan = core.preset_plan(config, guids, names)
+        self.assertEqual([row["kind"] for row in plan],
+                         list(core.PRESET_KINDS))
+        self.assertFalse(plan[0]["has_data"])
+        self.assertTrue(plan[1]["has_data"])
+        self.assertFalse(plan[2]["has_data"])
+        self.assertEqual(plan[0]["names"], ["Word.lnk"])
+        self.assertEqual(plan[1]["names"], ["Spotify.lnk"])
+        self.assertEqual(plan[2]["names"], ["Steam.lnk"])
+        # Pure function: the caller's config is never touched.
+        self.assertEqual(config, {"profiles": {"d2": ["old.lnk"]}, "groups": {}})
+
+    def test_apply_preset_guards_existing_desktop(self):
+        import inspect
+        src = inspect.getsource(ui_qt.App.apply_preset)
+        self.assertIn("already have", src)
+        self.assertIn("preset_for_name", src)
+        self.assertIn("askyesno", src)
+        self.assertIn("copy2", src)
+
+    def test_preset_buttons_and_translations(self):
+        import inspect
+        src = inspect.getsource(ui_qt.App.build_desktops_page)
+        self.assertIn("apply_preset", src)
+        self.assertIn("PRESET_KINDS", src)
+        for key in ("Εργασία", "Προσωπικά", "Gaming",
+                    "Έτοιμο ξεκίνημα σε 10 δευτερόλεπτα"):
+            self.assertIn(key, i18n.STRINGS)
 
 
 if __name__ == "__main__":

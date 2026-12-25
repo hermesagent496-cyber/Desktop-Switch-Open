@@ -31,7 +31,7 @@ sys.path[:] = [entry for entry in sys.path if "local-operator" not in entry.lowe
 from pathlib import Path
 
 APP_NAME = "Desktop Switch"
-APP_VERSION = "5.40"
+APP_VERSION = "5.41"
 COPYRIGHT = chr(169) + " copyright by Theodor Nikoles"
 MAIL_TO = "gia2efarmoges@gmail.com"
 SHARED_TAB = "Shared icons"
@@ -79,6 +79,53 @@ STARTUP_TASK_MARKER = APP_DIR / "startup_task_checked.flag"
 # folder also resets the trial - accepted for this simple first version.
 TRIAL_DAYS = 14
 STORE_PRODUCT_ID = ""  # filled in from Partner Center after name reservation
+
+# One-click starter scenarios.  They only fill desktops that have no icons and
+# no boxes yet, so an existing setup is never overwritten.  Matching is based
+# on shortcut names found in the Windows Start Menu; nothing is invented.
+PRESET_KINDS = ("work", "personal", "gaming")
+PRESET_LABELS = {"work": "Εργασία", "personal": "Προσωπικά", "gaming": "Gaming"}
+PRESET_KEYWORDS = {
+    "gaming": ("steam", "epic", "battle", "rockstar", "ubisoft", "xbox",
+               "geforce", "nvidia", "twitch", "minecraft", "riot", "playstation",
+               "game", "discord"),
+    "work": ("word", "excel", "powerpoint", "outlook", "office", "teams",
+             "zoom", "slack", "chrome", "edge", "firefox", "pdf", "acrobat",
+             "dropbox", "onedrive", "terminal", "vscode", "visual studio",
+             "notepad", "obs studio"),
+    "personal": ("spotify", "netflix", "youtube", "instagram", "facebook",
+                 "messenger", "whatsapp", "telegram", "photos", "music",
+                 "itunes", "gallery", "camera", "vlc"),
+}
+
+
+def preset_for_name(name):
+    """Return the preset a Start Menu shortcut name belongs to, or None."""
+    low = str(name).lower()
+    for kind in ("gaming", "work", "personal"):
+        for word in PRESET_KEYWORDS[kind]:
+            if word in low:
+                return kind
+    return None
+
+
+def preset_plan(config, guids, start_names):
+    """Describe what each scenario would do.  Pure - changes nothing."""
+    plan = []
+    for index, kind in enumerate(PRESET_KINDS):
+        if index >= len(guids):
+            break
+        desktop_id = guids[index]
+        existing_profiles = (config.get("profiles") or {}).get(desktop_id) or []
+        existing_groups = (config.get("groups") or {}).get(desktop_id) or []
+        plan.append({
+            "index": index,
+            "kind": kind,
+            "desktop_id": desktop_id,
+            "names": [name for name in start_names if preset_for_name(name) == kind],
+            "has_data": bool(existing_profiles or existing_groups),
+        })
+    return plan
 VD_KEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer\VirtualDesktops"
 SHELL_ICON_KEY = chr(92).join([
     "Software", "Microsoft", "Windows", "CurrentVersion", "Explorer", "HideDesktopIcons", "NewStartPanel"])
@@ -400,7 +447,7 @@ def _clean_config(data):
     """
     config = {"autoswitch": True, "profiles": {}, "exclusive": {},
               "groups_on": False, "hide_icons": {}, "groups": {},
-              "language": "el", "mail_text": "", "shared": [],
+              "language": "en", "mail_text": "", "shared": [],
               "mail_sender_name": "", "mail_sender_email": "",
               "trial_start": "",
               "shared_migrated": True, "unplaced": [],

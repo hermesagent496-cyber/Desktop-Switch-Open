@@ -18,10 +18,10 @@ class BilingualInterfaceTests(unittest.TestCase):
         self.assertGreaterEqual(version, (5, 31),
                                 f"APP_VERSION regressed below 5.31: {core.APP_VERSION}")
 
-    def test_config_language_defaults_to_greek(self):
-        self.assertEqual(core._clean_config({}).get("language"), "el")
-        self.assertEqual(core._clean_config({"language": "en"}).get("language"), "en")
-        self.assertEqual(core._clean_config({"language": "fr"}).get("language"), "el")
+    def test_config_language_defaults_to_english_on_fresh_install(self):
+        self.assertEqual(core._clean_config({}).get("language"), "en")
+        self.assertEqual(core._clean_config({"language": "el"}).get("language"), "el")
+        self.assertEqual(core._clean_config({"language": "fr"}).get("language"), "en")
 
     def test_translator_defaults_to_greek_and_switches_to_english(self):
         from i18n import current_language, set_language, tr
