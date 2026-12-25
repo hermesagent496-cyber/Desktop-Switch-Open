@@ -76,14 +76,25 @@ pythonw desktopswitch.pyw
 
 `winsdk` is optional and only needed for the Windows startup-task integration; running from source works without it.
 
-To build your own portable executable:
+To build your own portable executable and release ZIP:
 
 ```powershell
 pip install pyinstaller
-pyinstaller --noconfirm --clean --onefile --windowed --name "Desktop Switch" --collect-submodules PIL desktopswitch.pyw
+python scripts\build_portable.py
 ```
 
-The result is in `dist\Desktop Switch.exe` (keep it next to the `icons` folder).
+The same script is used by the GitHub Actions workflow (`.github/workflows/build.yml`). It reads the version from `core.py`, embeds the Windows file metadata (product name and version) and writes the ZIP to `dist\Desktop-Switch-v<version>-win64.zip`.
+
+## Privacy
+
+Desktop Switch runs fully offline on your computer. It does not collect, store or send any personal data, telemetry or usage information, and it does not require an account or an internet connection. **This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.** The optional "Write to the developer" form only opens your own email program; nothing is sent unless you choose to send it.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [Theodor Nikoles (@hermesagent496-cyber)](https://github.com/hermesagent496-cyber) — project owner and sole maintainer.
+- Approvers: [Theodor Nikoles (@hermesagent496-cyber)](https://github.com/hermesagent496-cyber) — every signing request is approved manually before a release is signed.
 
 ## License
 

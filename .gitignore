@@ -8,6 +8,7 @@ venv/
 # Build output
 dist/
 build/
+*.spec
 
 # User data
 config*.json

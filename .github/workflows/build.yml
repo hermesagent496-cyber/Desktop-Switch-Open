@@ -1,0 +1,36 @@
+name: Build portable Windows release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build dependencies
+        run: python -m pip install --upgrade pip PyQt6 Pillow pyinstaller
+
+      - name: Build portable ZIP
+        run: python scripts/build_portable.py
+
+      - name: Upload unsigned portable ZIP
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-portable-zip
+          path: dist/Desktop-Switch-*-win64.zip
+          if-no-files-found: error
