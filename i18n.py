@@ -199,8 +199,6 @@ STRINGS = {
         "Write a valid email, so I can reply to you.",
     "Αποστολή…": "Sending…",
     "Το μήνυμα στάλθηκε. Ευχαριστώ!": "Message sent. Thank you!",
-    "Η δωρεάν δοκιμή 14 ημερών έληξε. Ευχαριστούμε που το δοκίμασες! Για να συνεχίσεις με όλες τις δυνατότητες, η αγορά είναι εφάπαξ 9,99 € στο Microsoft Store.": "Your free 14-day trial has ended. Thanks for trying it! To keep all features, the purchase is a one-time €9.99 in the Microsoft Store.",
-    "Να ανοίξει η σελίδα αγοράς στο Microsoft Store;": "Open the purchase page in the Microsoft Store?",
     "Η αποστολή απέτυχε. ": "Sending failed. ",
     "Να ανοίξει το πρόγραμμα email σου με έτοιμο το μήνυμα;":
         "Open your mail program with the message ready?",

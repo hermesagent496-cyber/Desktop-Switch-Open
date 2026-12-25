@@ -138,41 +138,32 @@ class MailFormTests(unittest.TestCase):
             "https://formsubmit.co/ajax/" + core.MAIL_TO))
 
 
-class TrialTests(unittest.TestCase):
-    """Store trial: 14 days, packaged builds only (owner-approved plan)."""
+class NoTrialTests(unittest.TestCase):
+    """v5.42: the free edition never expires and has no purchase prompt."""
 
-    def test_trial_days_and_math(self):
-        self.assertEqual(core.TRIAL_DAYS, 14)
-        start = datetime.date(2026, 12, 14)
-        self.assertEqual(core.trial_status(start.isoformat(), start), (14, False))
-        self.assertEqual(core.trial_status(start.isoformat(),
-                                           start + datetime.timedelta(days=13)),
-                         (1, False))
-        self.assertEqual(core.trial_status(start.isoformat(),
-                                           start + datetime.timedelta(days=14)),
-                         (0, True))
-        self.assertEqual(core.trial_status("not-a-date", start), (14, False))
+    def test_trial_code_is_gone(self):
+        for name in ("TRIAL_DAYS", "STORE_PRODUCT_ID", "trial_status",
+                     "ensure_trial_started", "store_url"):
+            self.assertFalse(hasattr(core, name), name)
+        self.assertNotIn("trial_start", core._clean_config({}))
 
-    def test_trial_start_preserved_by_clean_config(self):
-        config = core._clean_config({"trial_start": "2026-12-14",
-                                     "mail_sender_email": "a@b.gr"})
-        self.assertEqual(config["trial_start"], "2026-12-14")
-        self.assertEqual(config["mail_sender_email"], "a@b.gr")
-
-    def test_source_builds_have_no_trial(self):
-        self.assertFalse(core._is_frozen())
-        config = {}
-        days, expired = core.ensure_trial_started(config)
-        self.assertIsNone(days)
-        self.assertFalse(expired)
-        self.assertNotIn("trial_start", config)
-
-    def test_main_checks_trial_when_frozen(self):
+    def test_main_has_no_trial_gate(self):
         import inspect
         src = inspect.getsource(ui_qt.main)
-        self.assertIn("ensure_trial_started", src)
-        self.assertIn("trial_expired", src)
-        self.assertIn("Microsoft Store", src)
+        self.assertNotIn("ensure_trial_started", src)
+        self.assertNotIn("trial_expired", src)
+        self.assertNotIn("Microsoft Store", src)
+        self.assertNotIn("9,99", src)
+
+    def test_old_trial_config_key_is_ignored(self):
+        config = core._clean_config({"trial_start": "2020-01-01",
+                                     "mail_sender_email": "a@b.gr"})
+        self.assertNotIn("trial_start", config)
+        self.assertEqual(config["mail_sender_email"], "a@b.gr")
+
+    def test_paid_store_strings_are_gone(self):
+        self.assertFalse(any("Microsoft Store" in k or "Microsoft Store" in v
+                             for k, v in i18n.STRINGS.items()))
 
 
 class PresetTests(unittest.TestCase):

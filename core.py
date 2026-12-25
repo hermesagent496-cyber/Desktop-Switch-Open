@@ -31,7 +31,7 @@ sys.path[:] = [entry for entry in sys.path if "local-operator" not in entry.lowe
 from pathlib import Path
 
 APP_NAME = "Desktop Switch"
-APP_VERSION = "5.41"
+APP_VERSION = "5.42"
 COPYRIGHT = chr(169) + " copyright by Theodor Nikoles"
 MAIL_TO = "gia2efarmoges@gmail.com"
 SHARED_TAB = "Shared icons"
@@ -72,13 +72,7 @@ TASK_NAME = "DesktopSwitch Early Start"
 # so packaged runs use the WinRT StartupTask API instead of the Run key.
 STARTUP_TASK_ID = "DesktopSwitchStartup"
 STARTUP_TASK_MARKER = APP_DIR / "startup_task_checked.flag"
-# Packaged (Store) builds run a 14-day all-features trial, then ask for the
-# one-time purchase.  Source/GitHub builds are unlimited (anyone may build
-# the open code themselves); the trial therefore only applies when frozen.
-# The start date lives in the user's own config, so deleting the whole data
-# folder also resets the trial - accepted for this simple first version.
-TRIAL_DAYS = 14
-STORE_PRODUCT_ID = ""  # filled in from Partner Center after name reservation
+# The free edition never expires and has no trial or purchase prompt.
 
 # One-click starter scenarios.  They only fill desktops that have no icons and
 # no boxes yet, so an existing setup is never overwritten.  Matching is based
@@ -449,7 +443,6 @@ def _clean_config(data):
               "groups_on": False, "hide_icons": {}, "groups": {},
               "language": "en", "mail_text": "", "shared": [],
               "mail_sender_name": "", "mail_sender_email": "",
-              "trial_start": "",
               "shared_migrated": True, "unplaced": [],
               "wallpapers": {"enabled": False, "style": "fill",
                              "per_desktop": False, "refresh_on_start": False,
@@ -474,7 +467,7 @@ def _clean_config(data):
             config["hide_icons"] = {str(k): bool(v) for k, v in raw_hide.items()}
         if isinstance(data.get("mail_text"), str):
             config["mail_text"] = data["mail_text"]
-        for key in ("mail_sender_name", "mail_sender_email", "trial_start"):
+        for key in ("mail_sender_name", "mail_sender_email"):
             if isinstance(data.get(key), str):
                 config[key] = data[key]
         if isinstance(data.get("groups"), dict):
@@ -1152,49 +1145,6 @@ def ensure_packaged_startup_task():
         pass
     if state is not None:
         log(f"packaged startup task state after first-run enable: {state!r}")
-
-
-def trial_status(start_text, today=None):
-    """Pure trial maths: (days_left, expired) for a stored start date.
-
-    The trial day itself counts as day 1, so TRIAL_DAYS days of use are
-    allowed.  An unreadable start date is treated as "just started".
-    """
-    today = today or datetime.date.today()
-    try:
-        start = datetime.date.fromisoformat(str(start_text)[:10])
-    except ValueError:
-        return TRIAL_DAYS, False
-    days_left = TRIAL_DAYS - (today - start).days
-    return max(days_left, 0), days_left <= 0
-
-
-def ensure_trial_started(config, today=None, save=None):
-    """Packaged builds only: stamp the first-run date once and report
-    (days_left, expired).  Source builds always report (None, False)."""
-    if not _is_frozen():
-        return None, False
-    today = today or datetime.date.today()
-    start_text = config.get("trial_start") or ""
-    if not start_text:
-        config["trial_start"] = today.isoformat()
-        if save is not None:
-            try:
-                save()
-            except Exception as exc:
-                log(f"trial start save skipped: {exc!r}")
-        log("packaged trial started: " + config["trial_start"])
-        start_text = config["trial_start"]
-    days_left, expired = trial_status(start_text, today)
-    if expired:
-        log("packaged trial expired (started " + str(start_text) + ")")
-    return days_left, expired
-
-
-def store_url():
-    if STORE_PRODUCT_ID:
-        return "https://apps.microsoft.com/detail/" + STORE_PRODUCT_ID
-    return ""
 
 
 def autostart_enabled():

@@ -5228,23 +5228,6 @@ def main():
             QMessageBox.information(None, APP_NAME, "Desktop Switch is already running.")
         return
     core.ensure_packaged_startup_task()
-    if getattr(sys, "frozen", False):
-        trial_config = core.load_config()
-        _trial_days, trial_expired = core.ensure_trial_started(
-            trial_config,
-            save=lambda: core.save_config(trial_config))
-        if trial_expired:
-            app = QApplication.instance() or QApplication([])
-            text = tr("Η δωρεάν δοκιμή 14 ημερών έληξε. Ευχαριστούμε που το δοκίμασες! Για να συνεχίσεις με όλες τις δυνατότητες, η αγορά είναι εφάπαξ 9,99 € στο Microsoft Store.")
-            url = core.store_url()
-            if url and QMessageBox.question(
-                    None, APP_NAME, text + chr(10) + chr(10)
-                    + tr("Να ανοίξει η σελίδα αγοράς στο Microsoft Store;")
-            ) == QMessageBox.StandardButton.Yes:
-                webbrowser.open(url)
-            elif not url:
-                QMessageBox.information(None, APP_NAME, text)
-            return
     core.mark_session_start()
     try:
         k32 = ctypes.WinDLL("kernel32")

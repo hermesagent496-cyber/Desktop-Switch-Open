@@ -1,72 +1,71 @@
-![Desktop Switch](assets/banner.png)
-
 # Desktop Switch
 
-**Every desktop. Its own icons. Its own boxes. Its own wallpaper.** Different icons, boxes and wallpaper on **every** Windows virtual desktop — in one tool.
+**Κάθε επιφάνεια εργασίας. Τα δικά της εικονίδια. Τα δικά της κουτιά. Τη δική της ταπετσαρία.**
 
-Windows gives you multiple virtual desktops, but the same pile of icons follows you everywhere. Desktop Switch fixes that:
+Τα Windows σου δίνουν πολλαπλές εικονικές επιφάνειες εργασίας — αλλά η ίδια ακαταστασία εικονιδίων σε ακολουθεί παντού. Το Desktop Switch το αλλάζει αυτό: κάθε επιφάνεια γίνεται ο δικός σου χώρος.
 
-- **Different icons on every desktop** — work here, personal there, gaming on the third. Switch desktop (Ctrl+Win+arrow) and the icons switch with it.
-- **Shared icons** everywhere, for whatever you want to see on all desktops.
-- **Fences-style boxes** — their own on each desktop. Drag files in straight from Explorer.
-- **Wallpaper per desktop and per monitor.**
-- **Safety first:** your icons are never deleted. If the app crashes, a watchdog restores everything automatically, and settings are backed up automatically.
-- **English and Greek** interface, **fully local** — no internet, no accounts, no ads.
+![Desktop Switch](assets/screenshot-main.png)
 
-![Desktop Switch compared with other tools](assets/compare.png)
+## Τι κάνει
 
-## How we compare
+- **Διαφορετικά εικονίδια σε κάθε επιφάνεια** — δουλειά εδώ, προσωπικά εκεί, παιχνίδια στην τρίτη. Αλλάζεις επιφάνεια (`Ctrl+Win+βέλος`) και αλλάζουν μαζί και τα εικονίδια.
+- **Κοινόχρηστα εικονίδια** — ό,τι βάλεις στα «Κοινόχρηστα» εμφανίζεται σε όλες τις επιφάνειες.
+- **Κουτιά στυλ Fences** — δικά τους σε κάθε επιφάνεια, με δικό σου χρώμα και μέγεθος. Σύρε αρχεία μέσα τους απευθείας από τον Explorer.
+- **Ταπετσαρία ανά επιφάνεια και ανά οθόνη.**
+- **Ασφάλεια πρώτα** — τα εικονίδια δεν διαγράφονται ποτέ. Αν η εφαρμογή κλείσει απότομα, ένας watchdog τα επαναφέρει όλα αυτόματα και οι ρυθμίσεις κρατούν αυτόματα αντίγραφα ασφαλείας.
+- **Έτοιμα ξεκινήματα** — Εργασία / Προσωπικά / Gaming: γεμίζουν μόνο επιφάνειες που είναι ακόμα άδειες, χωρίς να πειράζουν ό,τι έχεις στήσει.
+- **Αγγλικά και Ελληνικά**, **πλήρως τοπικά** — χωρίς internet, χωρίς λογαριασμούς, χωρίς διαφημίσεις.
 
-| | Box tools (Fences-style) | Desktop switchers | Desktop Switch |
-| --- | --- | --- | --- |
-| Different real icons on each Windows desktop | No | Yes | **Yes** |
-| Fences-style boxes on each desktop | Yes | No | **Yes** |
-| Wallpaper per desktop and per monitor | No | Partial | **Yes** |
-| Icons restored if the app crashes | No | No | **Yes** |
-| Greek interface, fully offline | No | No | **Yes** |
+## Λήψη
 
-*Based on public product pages, December 2026. "Box tools" means Fences-style organisers; "desktop switchers" means tools that show or hide icons per virtual desktop. Some products offer part of this separately.*
+Κατέβασε το τελευταίο έτοιμο πακέτο για Windows από εδώ:
 
-![Without and with Desktop Switch](assets/before-after.png)
+**[⬇ Λήψη Desktop Switch (δωρεάν) — GitHub Releases](https://github.com/hermesagent496-cyber/Desktop-Switch-Open/releases/latest)**
 
-## Every desktop, its own setup
+Το πακέτο είναι ένα ZIP με το `Desktop Switch.exe`, τον φάκελο `icons`, την άδεια χρήσης και ένα σύντομο ελληνικό README. Δεν χρειάζεται εγκατάσταση: κάνε αποσυμπίεση και τρέξε το `Desktop Switch.exe`.
 
-![Three desktops with different icons](assets/three-desktops.png)
+> Το πρόγραμμα δεν έχει ψηφιακή υπογραφή. Την πρώτη φορά τα Windows μπορεί να δείξουν προειδοποίηση SmartScreen: πάτα **Περισσότερες πληροφορίες → Εκτέλεση ούτως ή άλλως**.
 
-*The images above are illustrative mockups, not real screenshots.*
+Απαιτήσεις: Windows 10 (έκδοση 19041 ή νεότερη, 64-bit) ή Windows 11.
 
-## License and editions
+## Δωρεάν έκδοση — χωρίς δοκιμή και χωρίς λήξη
 
-This source code is **open source under GPLv3** (see `LICENSE`). You can download it, run it and modify it freely.
+Η έκδοση αυτή είναι **δωρεάν και δεν λήγει ποτέ**. Δεν υπάρχει δοκιμαστική περίοδος, δεν υπάρχει αγορά ή συνδρομή και δεν υπάρχει κανένα κρυφό όριο λειτουργιών. Όλα λειτουργούν τοπικά στον υπολογιστή σου.
 
-The ready-to-use packaged edition in the Microsoft Store is **exactly the same application** — you pay only for convenience: one-click installation, automatic updates from the Store, and a 14-day free trial with everything included before the one-time purchase. (The Store release is in preparation.)
+## Γλώσσα
 
-## Run from source
+Η εφαρμογή περιλαμβάνει **αγγλικά και ελληνικά**. Μια νέα εγκατάσταση ξεκινά στα **αγγλικά**· αλλάζεις γλώσσα οποιαδήποτε στιγμή από **Settings → Language** (ή **Ρυθμίσεις → Γλώσσα**).
 
-Requirements: Windows 10 (19041+) / Windows 11, Python 3.11+.
+## Εκτέλεση από τον κώδικα
+
+Αν θέλεις να τρέξεις ή να αλλάξεις τον κώδικα μόνος σου, χρειάζεσαι Windows και Python 3.11 ή νεότερη:
 
 ```powershell
-pip install PyQt6 Pillow winsdk
+pip install PyQt6 Pillow
 pythonw desktopswitch.pyw
 ```
 
-`winsdk` is only needed by the packaged (MSIX) build for the startup task; running from source works without it.
-
-## Building the Store package (MSIX)
-
-With the Windows SDK and PyInstaller installed:
+Για να φτιάξεις ένα δικό σου εκτελέσιμο αρχείο:
 
 ```powershell
-.\scripts\build-store-package.ps1
+pip install pyinstaller
+pyinstaller --noconfirm --clean --onefile --windowed --name "Desktop Switch" --collect-submodules PIL desktopswitch.pyw
 ```
 
-The script generates the icon assets (`scripts\make_assets.py`), builds both executables (main app + watchdog), assembles the package from `packaging\AppxManifest.xml` and packs it with `makeappx`. The identity in the manifest is a placeholder — the final one is issued by Partner Center at publishing time.
+Το πρόγραμμα θα βγει στον φάκελο `dist\Desktop Switch.exe` (κράτα δίπλα του τον φάκελο `icons`).
 
-## Contact
+## Άδεια χρήσης
 
-From inside the app: **Info → Write to the developer** (form with categories: Problem / bug, Suggestion, Question, Other).
-Or by email: gia2efarmoges@gmail.com
+Ο κώδικας είναι **ελεύθερο λογισμικό με άδεια GPLv3** (δείτε το `LICENSE`). Μπορείς να τον κατεβάσεις, να τον τρέξεις και να τον αλλάξεις ελεύθερα, με τους όρους της άδειας.
+
+Οι βιβλιοθήκες τρίτων αναφέρονται στο `THIRD-PARTY-LICENSES.txt`.
+
+## Επικοινωνία
+
+Από μέσα στην εφαρμογή: **Info → Write to the developer** (για πρόβλημα, πρόταση, ερώτηση ή κάτι άλλο).
+
+Ή με email: **gia2efarmoges@gmail.com**
 
 ---
 
-*Desktop Switch © Theodor Nikoles. Distributed under GPLv3 — see `LICENSE` and `THIRD-PARTY-LICENSES.txt`.*
+*Desktop Switch © Theodor Nikoles. Διανέμεται με άδεια GPLv3 — δείτε τα `LICENSE` και `THIRD-PARTY-LICENSES.txt`.*
