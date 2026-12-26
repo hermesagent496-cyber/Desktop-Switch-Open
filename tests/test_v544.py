@@ -18,8 +18,8 @@ import ui_qt      # noqa: E402
 class FreeEditionTests(unittest.TestCase):
     """The downloadable Windows build is free forever, with no Store gate."""
 
-    def test_version_is_5_42(self):
-        self.assertEqual(core.APP_VERSION, "5.42")
+    def test_version_is_5_46(self):
+        self.assertEqual(core.APP_VERSION, "5.46")
 
     def test_english_is_still_the_default_language(self):
         self.assertEqual(i18n.DEFAULT_LANGUAGE, "en")

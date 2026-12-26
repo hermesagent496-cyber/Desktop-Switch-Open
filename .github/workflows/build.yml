@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
@@ -24,13 +25,48 @@ jobs:
       - name: Install build dependencies
         run: python -m pip install --upgrade pip PyQt6 Pillow pyinstaller
 
-      - name: Build portable ZIP
+      - name: Build unsigned portable ZIP
         run: python scripts/build_portable.py
 
-      - name: Upload unsigned portable ZIP
+      - name: Upload unsigned executable for signing
         id: upload-unsigned
         uses: actions/upload-artifact@v4
         with:
-          name: unsigned-portable-zip
+          name: unsigned-exe
+          path: dist/Desktop Switch.exe
+          if-no-files-found: error
+
+      - name: Submit SignPath signing request
+        id: sign
+        if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Desktop-Switch-Open' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'portable-exe' }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+
+      - name: Replace executable with signed build and rebuild ZIP
+        if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+        shell: pwsh
+        run: |
+          $signed = Get-ChildItem -Path signed -Recurse -Filter "Desktop Switch.exe" -File |
+            Select-Object -First 1
+          if ($null -eq $signed) {
+            Get-ChildItem -Recurse signed
+            throw "Signed executable was not found in the SignPath output"
+          }
+          Copy-Item $signed.FullName "dist/Desktop Switch.exe" -Force
+          python scripts/build_portable.py --repackage
+
+      - name: Upload portable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable-zip
           path: dist/Desktop-Switch-*-win64.zip
           if-no-files-found: error

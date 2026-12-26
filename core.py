@@ -31,7 +31,7 @@ sys.path[:] = [entry for entry in sys.path if "local-operator" not in entry.lowe
 from pathlib import Path
 
 APP_NAME = "Desktop Switch"
-APP_VERSION = "5.42"
+APP_VERSION = "5.46"
 COPYRIGHT = chr(169) + " copyright by Theodor Nikoles"
 MAIL_TO = "gia2efarmoges@gmail.com"
 SHARED_TAB = "Shared icons"
@@ -53,12 +53,21 @@ INFO_TEXT = [
     "Όλα τοπικά, χωρίς internet, χωρίς λογαριασμούς, χωρίς διαφημίσεις.",
 ]
 
-EXE_DIR = (Path(sys.executable).resolve().parent if getattr(sys, "frozen", False)
+def is_packaged():
+    """True for a frozen build or a Nuitka compiled build.
+
+    PyInstaller and MSIX set sys.frozen; Nuitka does not, it marks the
+    module with __compiled__ instead, so both must count as packaged.
+    """
+    return bool(getattr(sys, "frozen", False)) or "__compiled__" in globals()
+
+
+EXE_DIR = (Path(sys.executable).resolve().parent if is_packaged()
            else Path(__file__).resolve().parent)
 # Packaged (MSIX Store) installs live in a read-only folder, so packaged runs
 # keep ALL user data in a writable per-user dir; source runs are unchanged.
 APP_DIR = (Path(os.environ.get("LOCALAPPDATA", str(EXE_DIR))) / "Desktop Switch"
-           if getattr(sys, "frozen", False) else EXE_DIR)
+           if is_packaged() else EXE_DIR)
 APP_ICON = EXE_DIR / "icons" / "Desktop_Switch.ico"
 CONFIG_PATH = APP_DIR / "config.json"
 PROFILES_DIR = APP_DIR / "profiles"
@@ -1087,7 +1096,7 @@ def set_recycle_bin_hidden(hidden):
 
 
 def _is_frozen():
-    return bool(getattr(sys, "frozen", False))
+    return is_packaged()
 
 
 async def _packaged_startup_action(action):
@@ -1176,7 +1185,7 @@ def _sync_logon_task(enabled):
     try:
         name = _ps_q(TASK_NAME)
         if enabled:
-            if getattr(sys, "frozen", False):
+            if is_packaged():
                 exe = Path(sys.executable).resolve()
                 arg = "--autostart"
             else:
@@ -1221,7 +1230,7 @@ def set_autostart(enabled):
     with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, RUN_KEY, 0,
                             winreg.KEY_SET_VALUE) as key:
         if enabled:
-            if getattr(sys, "frozen", False):
+            if is_packaged():
                 # inside "Desktop Switch.exe" there is no .pyw to run - and
                 # __file__ points into a temporary folder that disappears
                 command = f'"{Path(sys.executable).resolve()}" --autostart'
@@ -1289,10 +1298,16 @@ def restore_in_progress():
 
 def start_watchdog():
     """Launch the watchdog hidden; it restores icons if this process dies."""
-    if getattr(sys, "frozen", False):
-        # Packaged build: watchdog ships as a sibling exe next to the app.
-        target = EXE_DIR / "watchdog.exe"
-        if not target.is_file():
+    if is_packaged():
+        # Packaged build: the watchdog is an onedir build in its own folder
+        # (fast start, no onefile extraction during login).  Keep the old
+        # sibling path as a fallback for older installed layouts.
+        candidates = (
+            EXE_DIR / "watchdog" / "watchdog.exe",
+            EXE_DIR / "watchdog.exe",
+        )
+        target = next((path for path in candidates if path.is_file()), None)
+        if target is None:
             return
         argv = [str(target), str(os.getpid())]
     else:
@@ -1301,7 +1316,9 @@ def start_watchdog():
             return
         argv = [sys.executable, str(script), str(os.getpid())]
     try:
-        flags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | NEW_PROCESS_GROUP
+        # DETACHED_PROCESS | NEW_PROCESS_GROUP | BELOW_NORMAL_PRIORITY_CLASS:
+        # the guardian must never compete with the UI while boxes are painted.
+        flags = 0x00000008 | 0x00000200 | 0x00004000
         subprocess.Popen(
             argv,
             cwd=str(APP_DIR), creationflags=flags,
@@ -1313,7 +1330,11 @@ def start_watchdog():
 
 
 def mark_session_start():
-    """Write the new session marker and arm the guardian for this run."""
+    """Write the new session marker for this run.
+
+    The guardian is started later by the UI, after the desktop boxes have
+    been painted, so login never waits for the watchdog process to launch.
+    """
     try:
         # The clean-exit marker belongs to the previous run only.  The
         # recovery marker is consumed by App.recover_crashed_icons() instead,
@@ -1323,7 +1344,6 @@ def mark_session_start():
         SESSION_FILE.write_text(str(os.getpid()), encoding="ascii")
     except Exception as exc:
         log("could not mark session: " + repr(exc))
-    start_watchdog()
 
 
 def mark_clean_exit():

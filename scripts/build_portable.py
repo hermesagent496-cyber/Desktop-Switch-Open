@@ -70,8 +70,40 @@ VSVersionInfo(
     )
 
 
+def package(version: str) -> int:
+    exe = ROOT / "dist" / "Desktop Switch.exe"
+    if not exe.exists():
+        raise SystemExit(f"Missing {exe}")
+
+    stage = ROOT / "dist" / f"Desktop-Switch-v{version}-win64"
+    if stage.exists():
+        shutil.rmtree(stage)
+    stage.mkdir(parents=True)
+    shutil.copy2(exe, stage / "Desktop Switch.exe")
+    shutil.copytree(ROOT / "icons", stage / "icons")
+    for name in ("LICENSE", "README.md", "THIRD-PARTY-LICENSES.txt"):
+        shutil.copy2(ROOT / name, stage / name)
+
+    zip_path = ROOT / "dist" / f"Desktop-Switch-v{version}-win64.zip"
+    if zip_path.exists():
+        zip_path.unlink()
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        for path in sorted(stage.rglob("*")):
+            if path.is_file():
+                zf.write(path, path.relative_to(stage).as_posix())
+
+    digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+    print(f"Built {zip_path} ({zip_path.stat().st_size} bytes)")
+    print(f"SHA256 {digest}")
+    return 0
+
+
 def main() -> int:
     version = app_version()
+
+    if "--repackage" in sys.argv[1:]:
+        return package(version)
+
     version_file = ROOT / "build" / "version_info.txt"
     write_version_file(version_file, version)
 
@@ -99,27 +131,7 @@ def main() -> int:
     if not exe.exists():
         raise SystemExit(f"PyInstaller did not create {exe}")
 
-    stage = ROOT / "dist" / f"Desktop-Switch-v{version}-win64"
-    if stage.exists():
-        shutil.rmtree(stage)
-    stage.mkdir(parents=True)
-    shutil.copy2(exe, stage / "Desktop Switch.exe")
-    shutil.copytree(ROOT / "icons", stage / "icons")
-    for name in ("LICENSE", "README.md", "THIRD-PARTY-LICENSES.txt"):
-        shutil.copy2(ROOT / name, stage / name)
-
-    zip_path = ROOT / "dist" / f"Desktop-Switch-v{version}-win64.zip"
-    if zip_path.exists():
-        zip_path.unlink()
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for path in sorted(stage.rglob("*")):
-            if path.is_file():
-                zf.write(path, path.relative_to(stage).as_posix())
-
-    digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
-    print(f"Built {zip_path} ({zip_path.stat().st_size} bytes)")
-    print(f"SHA256 {digest}")
-    return 0
+    return package(version)
 
 
 if __name__ == "__main__":

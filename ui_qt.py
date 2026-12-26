@@ -1491,9 +1491,12 @@ class App:
                    "glass_sheen": "rgba(255,255,255,0.65)",
                    "glass_highlight": "rgba(255,255,255,1.0)"},
     }
-    def __init__(self, start_minimised=False):
+    def __init__(self, start_minimised=False, phase=None):
+        self._phase = phase or (lambda stage: None)
+        self._phase("app init start")
         self.config = load_config()
         self.language = set_language(self.config.get("language", "en"))
+        self._phase("config loaded")
         if adopt_unplaced(self.config):
             self.save()
         if configure_new_desktops(self.config):
@@ -1501,12 +1504,14 @@ class App:
         if repair_box_items(self.config):
             log("restored box icon lists from their folders")
             self.save()
+        self._phase("config normalized")
         self._saved_snapshot = self.config_signature()
         self._config_mtime = self._config_file_mtime()
         self._menu_open = False
         self._quit_requested = False
         self._exiting = False
         self._refresh_deadline = 0.0
+        self._watchdog_started = False
         self.events = queue.Queue()
         self.busy = threading.Lock()
         self.guids = []
@@ -1531,10 +1536,16 @@ class App:
         self._wp_active_signature = None
         self._wp_bridge = WallpaperDownloadBridge(self._on_wallpaper_download)
 
-        self.window = MainWindow(self)
-        self.build_ui()
-        self.apply_theme(self.config.get("theme", "dark"))
-        self.restore_geometry()
+        # In autostart mode the settings window is built on demand, only when
+        # the user opens it from the tray.  At login only the desktop boxes are
+        # created, which saves several seconds of UI construction.
+        self.window = None
+        self.manager = None
+        self._ui_built = False
+        self.theme = self.config.get("theme", "dark")
+        if not start_minimised:
+            self._ensure_window()
+        self._phase("main window built")
 
         self.group_manager = None
         try:
@@ -1547,6 +1558,7 @@ class App:
                 on_taken=self.on_icons_taken, on_returned=self.on_icon_returned)
         except Exception as exc:
             log("group boxes unavailable: " + repr(exc))
+        self._phase("group manager ready")
 
         self.recover_crashed_icons()
         self.prune_boxed_icons()
@@ -1555,12 +1567,19 @@ class App:
                 self.group_manager.recover_orphans()
             except Exception as exc:
                 log("could not recover orphan box icons: " + repr(exc))
-        self.rebuild_tabs()
-        self.refresh_current(sync=True)
+        self._phase("recovery/prune done")
+
+        # Show the boxes from the saved layout first.  The slow icon-set sync,
+        # shell refresh and wallpaper work run right after the first paint so
+        # the user sees the boxes immediately at login instead of loose icons
+        # sitting on the desktop for several seconds.
+        self.refresh_current(sync=False)
+        self._phase("boxes requested")
 
         self.watcher = Watcher(self)
         self.watcher.start()
         self.tray = Tray(self)
+        self._phase("tray ready")
 
         self._ticks = 0
         self._pump = QTimer()
@@ -1581,24 +1600,14 @@ class App:
         except Exception:
             log("input hook failed")
             self._desk_click = None
-
-        # Wallpapers must also be applied on --autostart, where no window is
-        # shown.  This is a pure config + COM apply, never a UI dialog.
-        try:
-            self._wp_monitor_signature = self._wallpaper_monitor_signature()
-            self.apply_wallpapers(startup=True)
-        except Exception as exc:
-            log("startup wallpaper apply failed: " + repr(exc))
-        try:
-            if self._wallpaper_settings().get("refresh_on_start"):
-                QTimer.singleShot(1500, self._guard(self._wp_refresh_startup_urls))
-        except Exception as exc:
-            log("startup wallpaper refresh failed: " + repr(exc))
+        self._phase("watcher and hooks ready")
 
         if start_minimised:
-            self.window.hide()
+            self._phase("main window deferred until tray opens it")
         else:
             self.window.show()
+            self._phase("main window visibility set")
+        QTimer.singleShot(100, self._guard(self._startup_sync))
 
     # -- shell -------------------------------------------------------------
     def build_ui(self):
@@ -3007,6 +3016,48 @@ class App:
             return fn(*args, **kwargs)
         return wrapped
 
+    def _launch_watchdog(self):
+        """Start the crash guardian once the boxes are on screen.
+
+        Launching the packaged watchdog can stall for seconds while Windows
+        scans the new executables, so it runs on a tiny background thread and
+        never blocks the UI or the first paint.
+        """
+        if getattr(self, "_watchdog_started", False):
+            return
+        self._watchdog_started = True
+
+        def work():
+            core.start_watchdog()
+            self._phase("watchdog started")
+
+        threading.Thread(target=work, name="watchdog-launch", daemon=True).start()
+
+    def _startup_sync(self):
+        """Slow startup work, run once after the boxes have painted."""
+        if getattr(self, "_exiting", False):
+            return
+        self._launch_watchdog()
+        self._phase("deferred sync begin")
+        try:
+            self.apply_current()
+        except Exception:
+            log("startup icon sync failed:\n" + traceback.format_exc())
+        self._phase("deferred icon sync done")
+        # Wallpapers must also be applied on --autostart, where no window is
+        # shown.  This is a pure config + COM apply, never a UI dialog.
+        try:
+            self._wp_monitor_signature = self._wallpaper_monitor_signature()
+            self.apply_wallpapers(startup=True)
+        except Exception as exc:
+            log("startup wallpaper apply failed: " + repr(exc))
+        try:
+            if self._wallpaper_settings().get("refresh_on_start"):
+                QTimer.singleShot(1500, self._guard(self._wp_refresh_startup_urls))
+        except Exception as exc:
+            log("startup wallpaper refresh failed: " + repr(exc))
+        self._phase("deferred startup complete")
+
     def pump(self):
         if getattr(self, "_exiting", False):
             return
@@ -3021,9 +3072,11 @@ class App:
                         continue
                     previous_id = getattr(self, "current_id", None)
                     guids, index, desktop_id = payload
+                    changed = False
                     if guids != self.guids:
                         self.guids = guids
                         self.current_id = desktop_id
+                        changed = True
                         if configure_new_desktops(self.config, guids):
                             self.save()
                         # Hide boxes from the desktop we just left immediately;
@@ -3034,6 +3087,7 @@ class App:
                         self.rebuild_tabs()
                     elif desktop_id != self.current_id:
                         self.current_id = desktop_id
+                        changed = True
                         self.show_groups()
                         self.rebuild_tabs()
                     try:
@@ -3056,9 +3110,10 @@ class App:
                     except Exception:
                         log("wallpaper desktop switch failed:\n" + traceback.format_exc())
                     self.update_status()
-                    if self.autoswitch.get():
+                    if changed and self.autoswitch.get():
                         self.apply_current()
-                    self.show_groups()
+                    if changed:
+                        self.show_groups()
             except Exception:
                 log("desktop event failed:\n" + traceback.format_exc())
         # Snapshot only what is already queued; anything appended from the
@@ -3120,7 +3175,35 @@ class App:
             except Exception:
                 log("auto refresh failed:\n" + traceback.format_exc())
 
+    def _ensure_window(self):
+        """Build the settings window the first time it is actually needed."""
+        if getattr(self, "_ui_built", False) and getattr(self, "window", None) is not None:
+            return
+        self._phase("settings window build begin")
+        self.window = MainWindow(self)
+        self.build_ui()
+        self._ui_built = True
+        self.apply_theme(self.config.get("theme", self.theme or "dark"))
+        self.restore_geometry()
+        if getattr(self, "group_manager", None) is not None:
+            try:
+                self.group_manager.root = self.window
+            except Exception:
+                pass
+        if getattr(self, "current_id", None):
+            manager = getattr(self, "manager", None)
+            if manager is not None:
+                try:
+                    manager.selected = self.current_id
+                except Exception:
+                    pass
+            self._manager_selected_once = True
+        self.update_status()
+        self._phase("settings window build done")
+
     def show_window(self):
+        if getattr(self, "window", None) is None:
+            self._ensure_window()
         window = self.window
         if window.isMinimized():
             window.showNormal()
@@ -3134,7 +3217,8 @@ class App:
         window.activateWindow()
 
     def hide_window(self):
-        self.window.hide()
+        if getattr(self, "window", None) is not None:
+            self.window.hide()
 
     def _request_quit(self):
         """Exit from the tray menu, but only after the menu has closed."""
@@ -3222,6 +3306,8 @@ class App:
         QTimer.singleShot(500, lambda: os._exit(0))
 
     def update_status(self):
+        if getattr(self, "window", None) is None or not hasattr(self, "status"):
+            return
         if not self.guids:
             text = "No virtual desktop information found - is this Windows 11?"
             pill = "● Unavailable"
@@ -3252,8 +3338,10 @@ class App:
         self.guids = guids
         self.current_id = guids[index]
         if not getattr(self, "_manager_selected_once", False) and self.current_id:
-            self.manager.selected = self.current_id
-            self._manager_selected_once = True
+            manager = getattr(self, "manager", None)
+            if manager is not None:
+                manager.selected = self.current_id
+                self._manager_selected_once = True
         self.hide_icons.set(hide_icons_for(self.config, self.current_id))
         if hasattr(self, "option_checks") and "hide_icons" in self.option_checks:
             try:
@@ -3262,9 +3350,9 @@ class App:
                 pass
         if sync:
             self.apply_current()
+        self.show_groups()
         self.rebuild_tabs()
         self.update_status()
-        self.show_groups()
 
     def _signature_of(self, config):
         try:
@@ -4167,6 +4255,8 @@ class App:
         return name if name else f"Desktop {number}"
 
     def rebuild_pages(self, keep_selection=True):
+        if not getattr(self, "_ui_built", False):
+            return
         if self.manager is not None:
             self.manager.refresh()
         if getattr(self, "desktop_cards", None) is not None:
@@ -4186,6 +4276,11 @@ class App:
     def apply_theme(self, name=None, save=False):
         if name in self.PALETTES:
             self.theme = name
+        if getattr(self, "window", None) is None:
+            if save:
+                self.config["theme"] = self.theme
+                self.save()
+            return
         p = self.PALETTES.get(getattr(self, "theme", "dark"), self.PALETTES["dark"])
         hover_bg = p.get("hover", p["accent"])
         hover_ink = p.get("hover_ink", p["accent_ink"])
@@ -4523,7 +4618,7 @@ class App:
             self.language = "el"
         set_language(self.language)
         self.config["language"] = self.language
-        if not hasattr(self, "window"):
+        if getattr(self, "window", None) is None:
             if save:
                 self.save()
             return
@@ -4566,6 +4661,8 @@ class App:
                 self.size_button.setText("⧉")
 
     def remember_geometry(self):
+        if getattr(self, "window", None) is None:
+            return
         if getattr(self, "_maximised", False):
             return
         geo = self.window.geometry()
@@ -5210,7 +5307,19 @@ def info_text():
 # ---------------------------------------------------------------------------
 # entry point
 # ---------------------------------------------------------------------------
-def main():
+def main(boot_t0=None, boot_log=None, instance_owned=False):
+    _t0 = time.perf_counter() if boot_t0 is None else boot_t0
+
+    def phase(stage):
+        if callable(boot_log):
+            try:
+                boot_log(stage)
+                return
+            except Exception:
+                pass
+        log(f"startup timing: {stage} (+{int((time.perf_counter() - _t0) * 1000)} ms)")
+
+    phase("ui_qt main entry")
     try:
         import faulthandler
         fault = open(APP_DIR / "crash_trace.log", "a", encoding="utf-8", buffering=1)
@@ -5221,14 +5330,18 @@ def main():
         pass
     enable_crash_dumps()
     start_minimised = "--show" not in sys.argv
-    first, mutex = only_one_instance()
-    if not first:
-        if "--autostart" not in sys.argv:
-            app = QApplication.instance() or QApplication([])
-            QMessageBox.information(None, APP_NAME, "Desktop Switch is already running.")
-        return
+    if not instance_owned:
+        first, mutex = only_one_instance()
+        if not first:
+            if "--autostart" not in sys.argv:
+                app = QApplication.instance() or QApplication([])
+                QMessageBox.information(None, APP_NAME, "Desktop Switch is already running.")
+            return
+    phase("single-instance and crash dumps ready")
     core.ensure_packaged_startup_task()
+    phase("startup task checked")
     core.mark_session_start()
+    phase("session marker written")
     try:
         k32 = ctypes.WinDLL("kernel32")
         k32.GetCurrentProcess.restype = ctypes.c_void_p
@@ -5248,7 +5361,9 @@ def main():
     qt_app = QApplication.instance() or QApplication([])
     if APP_ICON.is_file():
         qt_app.setWindowIcon(QIcon(str(APP_ICON)))
-    app = App(start_minimised=start_minimised)
+    phase("QApplication ready")
+    app = App(start_minimised=start_minimised, phase=phase)
+    phase("App constructed - entering event loop")
     qt_app.aboutToQuit.connect(app.shutdown)
     qt_app.exec()
 

@@ -96,6 +96,8 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 - Committers and reviewers: [Theodor Nikoles (@hermesagent496-cyber)](https://github.com/hermesagent496-cyber) — project owner and sole maintainer.
 - Approvers: [Theodor Nikoles (@hermesagent496-cyber)](https://github.com/hermesagent496-cyber) — every signing request is approved manually before a release is signed.
 
+The automated build and signing setup is documented in [SIGNPATH.md](SIGNPATH.md).
+
 ## License
 
 This source code is **open source under GPLv3** (see `LICENSE`). You can download it, run it and modify it freely.

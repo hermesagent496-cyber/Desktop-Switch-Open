@@ -4,6 +4,7 @@
 A box is a frameless window with a coloured title bar and a grid of shortcuts.
 """
 import ctypes
+import hashlib
 import math
 import os
 import re
@@ -17,9 +18,11 @@ from types import SimpleNamespace
 from urllib.parse import unquote
 
 try:
-    from PIL import Image, ImageTk
+    # Import the core image module only; the Tk photo bridge is loaded lazily
+    # by the legacy load_photo helper and is not needed during startup.
+    from PIL import Image
 except Exception:
-    Image = ImageTk = None
+    Image = None
 
 # PyQt6 imports
 from PyQt6.QtWidgets import (QWidget, QFrame, QLabel, QVBoxLayout, QHBoxLayout,
@@ -801,6 +804,50 @@ def load_pil_image(path, size=ICON_SIZE):
     # Fallback: use shell32 icon
     info = ctypes.Structure()  # placeholder
     return None
+
+
+def _box_icon_cache_path(path, size):
+    """Disk path for a box icon, keyed by absolute path, stamp and size."""
+    stat = photo_stamp(path)
+    if stat is None:
+        return None
+    try:
+        app_dir = Path(core.APP_DIR) if core is not None and hasattr(core, "APP_DIR") \
+            else Path(__file__).resolve().parent
+        raw = f"{Path(path).resolve()}|{stat[0]}|{stat[1]}|{size}".encode("utf-8")
+        digest = hashlib.sha256(raw).hexdigest()
+        return app_dir / "icon_cache" / "boxes" / (digest + ".png")
+    except Exception:
+        return None
+
+
+def cached_pil_image(path, size=ICON_SIZE):
+    """Load a box icon from the on-disk cache, filling it on the first use.
+
+    Shell icon extraction is one of the slowest cold-login steps; the cache
+    makes later logins paint the boxes from small PNG files instead.
+    """
+    cache = _box_icon_cache_path(path, size)
+    if cache is not None:
+        try:
+            if cache.is_file() and Image is not None:
+                with Image.open(cache) as cached:
+                    return cached.convert("RGBA").copy()
+        except Exception:
+            pass
+    if not Path(path).exists():
+        return None
+    image = load_pil_image(path, size)
+    if image is not None and cache is not None:
+        try:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            tmp = cache.with_name(cache.stem + f".{os.getpid()}.tmp.png")
+            out = image.convert("RGBA") if getattr(image, "mode", None) != "RGBA" else image
+            out.save(tmp, "PNG")
+            os.replace(tmp, cache)
+        except Exception:
+            pass
+    return image
 
 
 def photo_stamp(path):
@@ -2499,7 +2546,7 @@ class GroupManager:
                         if len(k) == 4 and k[0] == group_id
                         and k[1] == name and k[2] == size]:
                 self._photos.pop(old, None)
-            pil_image = load_pil_image(path, size or ICON_SIZE) if path.exists() else None
+            pil_image = cached_pil_image(path, size or ICON_SIZE) if path.exists() else None
             if pil_image is not None:
                 photo = pil_to_pixmap(pil_image, size or ICON_SIZE)
             else:

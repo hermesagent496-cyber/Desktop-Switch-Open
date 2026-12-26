@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Hidden guardian for Desktop Switch.
 
-Started by core.mark_session_start() as a detached pythonw process.  It does
+Started by the UI after the boxes are on screen, as a detached process.  It does
 nothing while the main process is alive.  If the main process disappears
 without writing the clean-exit flag - a hard crash, a fatal Qt exception, a
 kill from Task Manager - it returns every parked icon to the desktop so the
